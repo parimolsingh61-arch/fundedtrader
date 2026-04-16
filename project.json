@@ -1,0 +1,27 @@
+{
+  "overview": "A funded account trading platform where users pay a $30 fee to unlock a 2-phase challenge. Complete both phases to earn a fully funded trading account. Features a live XAU/USD (Gold) chart via TradingView, buy/sell order placement, position tracking, and real-time P&L.",
+  "features": [
+    "2-phase trading challenge (Phase 1: 8% target, Phase 2: 5% target)",
+    "Stripe payment — $30 fee to activate trading challenge",
+    "TradingView Lightweight Charts for XAU/USD candlestick chart",
+    "Buy/sell order placement with stop loss and take profit",
+    "Open positions table with live P&L tracking",
+    "Challenge progress bars and rule enforcement",
+    "Funded account status unlock after passing both phases",
+    "Mobile-responsive trading dashboard with collapsible sidebar"
+  ],
+  "category": "finance",
+  "tags": [
+    "trading",
+    "funded-account",
+    "forex",
+    "challenge",
+    "xau-usd",
+    "gold",
+    "stripe",
+    "tradingview",
+    "positions",
+    "p-l"
+  ],
+  "last_updated": "2026-04-16T02:09:14.387Z"
+}

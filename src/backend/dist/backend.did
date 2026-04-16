@@ -1,0 +1,225 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserId = principal;
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type TradingAccountView = 
+ record {
+   balance: float64;
+   createdAt: Timestamp;
+   dailyStartEquity: float64;
+   equity: float64;
+   id: AccountId;
+   owner: UserId;
+   paymentConfirmed: bool;
+   peakEquity: float64;
+   phase: Phase;
+   profitableDays: nat;
+   startingBalance: float64;
+   status: AccountStatus;
+   totalPnl: float64;
+   unrealizedPnl: float64;
+   updatedAt: Timestamp;
+ };
+type Timestamp = int;
+type Timeframe = 
+ variant {
+   D1;
+   H1;
+   H4;
+   W1;
+ };
+type Symbol = text;
+type StripeSessionStatus = 
+ variant {
+   completed: record {
+                response: text;
+                userPrincipal: opt text;
+              };
+   failed: record {error: text;};
+ };
+type StripeConfiguration = 
+ record {
+   allowedCountries: vec text;
+   secretKey: text;
+ };
+type PositionView = 
+ record {
+   accountId: nat;
+   currentPrice: float64;
+   entryPrice: float64;
+   id: PositionId;
+   lotSize: float64;
+   openedAt: Timestamp;
+   orderId: OrderId;
+   owner: UserId;
+   side: OrderSide;
+   stopLoss: opt float64;
+   symbol: Symbol;
+   takeProfit: opt float64;
+   unrealizedPnl: float64;
+ };
+type PositionId = nat;
+type PlaceOrderRequest = 
+ record {
+   entryPrice: float64;
+   lotSize: float64;
+   orderType: OrderType;
+   side: OrderSide;
+   stopLoss: opt float64;
+   symbol: Symbol;
+   takeProfit: opt float64;
+ };
+type PhaseProgress = 
+ record {
+   canAdvance: bool;
+   currentDailyDrawdownPct: float64;
+   currentDrawdownPct: float64;
+   currentProfitPct: float64;
+   dailyDrawdownPct: float64;
+   isDailyDrawdownViolated: bool;
+   isDrawdownViolated: bool;
+   isTargetMet: bool;
+   maxDrawdownPct: float64;
+   minProfitableDays: nat;
+   phase: Phase;
+   profitTargetPct: float64;
+   profitableDays: nat;
+ };
+type Phase = 
+ variant {
+   Funded;
+   Phase1;
+   Phase2;
+ };
+type OrderView = 
+ record {
+   accountId: nat;
+   closedAt: opt Timestamp;
+   entryPrice: float64;
+   filledPrice: opt float64;
+   id: OrderId;
+   lotSize: float64;
+   openedAt: Timestamp;
+   orderType: OrderType;
+   owner: UserId;
+   side: OrderSide;
+   status: OrderStatus;
+   stopLoss: opt float64;
+   symbol: Symbol;
+   takeProfit: opt float64;
+ };
+type OrderType = 
+ variant {
+   Market;
+   Pending;
+ };
+type OrderStatus = 
+ variant {
+   Cancelled;
+   Closed;
+   Open;
+   Pending;
+ };
+type OrderSide = 
+ variant {
+   Buy;
+   Sell;
+ };
+type OrderId = nat;
+type EditPositionRequest = 
+ record {
+   positionId: PositionId;
+   stopLoss: opt float64;
+   takeProfit: opt float64;
+ };
+type ClosedTrade = 
+ record {
+   accountId: nat;
+   closePrice: float64;
+   closedAt: Timestamp;
+   entryPrice: float64;
+   id: nat;
+   lotSize: float64;
+   openedAt: Timestamp;
+   owner: UserId;
+   realizedPnl: float64;
+   side: OrderSide;
+   symbol: Symbol;
+ };
+type ClosePositionRequest = 
+ record {
+   closePrice: float64;
+   positionId: PositionId;
+ };
+type Candle = 
+ record {
+   close: float64;
+   high: float64;
+   low: float64;
+   open: float64;
+   time: Timestamp;
+   volume: float64;
+ };
+type AccountStatus = 
+ variant {
+   Active;
+   Failed;
+   Passed;
+   PendingPayment;
+   Suspended;
+ };
+type AccountId = nat;
+service : {
+  _initializeAccessControl: () -> ();
+  advancePhase: () -> (TradingAccountView);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  closePosition: (req: ClosePositionRequest) -> (ClosedTrade);
+  confirmAccountPayment: (sessionId: text) -> (TradingAccountView);
+  /// Alias used by frontend — delegates to createCheckoutSession.
+  createAccountCheckoutSession: (successUrl: text, cancelUrl: text) -> (text);
+  createCheckoutSession: (successUrl: text, cancelUrl: text) -> (text);
+  createTradingAccount: () -> (TradingAccountView);
+  editPosition: (req: EditPositionRequest) -> (PositionView);
+  getAccount: (accountId: nat) -> (opt TradingAccountView) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCandles: (timeframe: Timeframe, limit: nat) -> (vec Candle) query;
+  getClosedTrades: () -> (vec ClosedTrade) query;
+  getCurrentPrice: () -> (float64) query;
+  getMyAccount: () -> (opt TradingAccountView) query;
+  getOpenPositions: () -> (vec PositionView) query;
+  /// Alias used by frontend — delegates to createCheckoutSession.
+  getOrderHistory: () -> (vec OrderView) query;
+  getPhaseProgress: () -> (opt PhaseProgress) query;
+  getStripeSessionStatus: (sessionId: text) -> (StripeSessionStatus);
+  isCallerAdmin: () -> (bool) query;
+  isStripeConfigured: () -> (bool) query;
+  placeOrder: (req: PlaceOrderRequest) -> (OrderView);
+  pushPrice: (price: float64) -> ();
+  setStripeConfiguration: (config: StripeConfiguration) -> ();
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+}

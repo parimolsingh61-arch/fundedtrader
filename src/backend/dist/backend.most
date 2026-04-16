@@ -1,0 +1,151 @@
+// Version: 1.0.0
+type AccountId__248322237 = Nat;
+type AccountStatus__168164563 =
+  {#Active; #Failed; #Passed; #PendingPayment; #Suspended};
+type Candle__851458167 =
+  {
+    close : Float;
+    high : Float;
+    low : Float;
+    open : Float;
+    time : Timestamp__301639476;
+    volume : Float
+  };
+type ClosedTrade__50180022 =
+  {
+    accountId : Nat;
+    closePrice : Float;
+    closedAt : Timestamp__301639476;
+    entryPrice : Float;
+    id : Nat;
+    lotSize : Float;
+    openedAt : Timestamp__301639476;
+    owner : UserId__158757552;
+    realizedPnl : Float;
+    side : OrderSide__878289589;
+    symbol : Symbol__862628852
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OrderId__197865225 = Nat;
+type OrderSide__878289589 = {#Buy; #Sell};
+type OrderStatus__315234729 = {#Cancelled; #Closed; #Open; #Pending};
+type OrderType__182464224 = {#Market; #Pending};
+type Order__723387688 =
+  {
+    accountId : Nat;
+    var closedAt : ?Timestamp__301639476;
+    entryPrice : Float;
+    var filledPrice : ?Float;
+    id : OrderId__197865225;
+    lotSize : Float;
+    openedAt : Timestamp__301639476;
+    orderType : OrderType__182464224;
+    owner : UserId__158757552;
+    side : OrderSide__878289589;
+    var status : OrderStatus__315234729;
+    stopLoss : ?Float;
+    symbol : Symbol__862628852;
+    takeProfit : ?Float
+  };
+type Phase__191034933 = {#Funded; #Phase1; #Phase2};
+type PositionId__406149913 = Nat;
+type Position__942404438 =
+  {
+    accountId : Nat;
+    var currentPrice : Float;
+    entryPrice : Float;
+    id : PositionId__406149913;
+    lotSize : Float;
+    openedAt : Timestamp__301639476;
+    orderId : OrderId__197865225;
+    owner : UserId__158757552;
+    side : OrderSide__878289589;
+    var stopLoss : ?Float;
+    symbol : Symbol__862628852;
+    var takeProfit : ?Float;
+    var unrealizedPnl : Float
+  };
+type StripeConfiguration__125942055 =
+  {allowedCountries : [Text]; secretKey : Text};
+type Symbol__862628852 = Text;
+type Timestamp__301639476 = Int;
+type TradingAccount__617226246 =
+  {
+    var balance : Float;
+    createdAt : Timestamp__301639476;
+    var dailyStartEquity : Float;
+    var equity : Float;
+    id : AccountId__248322237;
+    owner : UserId__158757552;
+    var paymentConfirmed : Bool;
+    var paymentSessionId : ?Text;
+    var peakEquity : Float;
+    var phase : Phase__191034933;
+    var profitableDays : Nat;
+    startingBalance : Float;
+    var status : AccountStatus__168164563;
+    var totalPnl : Float;
+    var unrealizedPnl : Float;
+    var updatedAt : Timestamp__301639476
+  };
+type UserId__158757552 = Principal;
+type UserRole__1054455867 = {#admin; #guest; #user};
+actor {
+  stable _priceTimer : Nat;
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1054455867>
+    };
+  stable accountCounters : {var nextAccountId : Nat};
+  stable accounts :
+    {
+      var root : Node__46230540<Nat, TradingAccount__617226246>;
+      var size : Nat__490723111
+    };
+  stable candles :
+    {
+      var root : Node__46230540<Text, List__415060402<Candle__851458167>>;
+      var size : Nat__490723111
+    };
+  stable closedTrades :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?ClosedTrade__50180022]];
+      var elementIndex : Nat__490723111
+    };
+  stable orders :
+    {
+      var root : Node__46230540<Nat, Order__723387688>;
+      var size : Nat__490723111
+    };
+  stable positions :
+    {
+      var root : Node__46230540<Nat, Position__942404438>;
+      var size : Nat__490723111
+    };
+  stable priceFeedState :
+    {var currentPrice : Float; var lastUpdated : Timestamp__301639476};
+  stable stripeConfig : {var value : ?StripeConfiguration__125942055};
+  stable tradingCounters :
+    {var nextOrderId : Nat; var nextPositionId : Nat; var nextTradeId : Nat}
+};
